@@ -18,7 +18,7 @@ public class ShopItemSO : ScriptableObject
     public bool useCustomGradient = false;
     public Gradient itemGradient;
 
-    [Header("Þekil ve Boyut Ayarlarý (Trail & Line Ýçin)")]
+    [Header("Þekil - Boyut Ayarlarý (Trail & Line Ýçin)")]
     [Tooltip("Farklý þekilli/desenli dokularýn sünmemesi için 'Tile' seçilmelidir. Düz renklerde 'Stretch' kalabilir.")]
     public LineTextureMode textureMode = LineTextureMode.Stretch;
 
