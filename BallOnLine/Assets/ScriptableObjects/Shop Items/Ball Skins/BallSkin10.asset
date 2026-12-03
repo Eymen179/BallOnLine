@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemID: Ball10
   shopImage: {fileID: -2413806693520163455, guid: e39a59290bac8924db37d486e3ef2d52, type: 3}
-  requiredStars: 0
-  coinCost: 250
-  shopItemMaterial: {fileID: 2100000, guid: 935d46bdf67e1c34c8cd58b1646f8e5f, type: 2}
-  shopItemColor: {r: 1, g: 0, b: 0.94444466, a: 1}
+  requiredStars: 30
+  coinCost: 400
+  shopItemMaterial: {fileID: 2100000, guid: 65ee38da96044824f95bfe427c7b619a, type: 2}
+  shopItemColor: {r: 1, g: 1, b: 1, a: 1}
   useCustomGradient: 0
   itemGradient:
     serializedVersion: 2
