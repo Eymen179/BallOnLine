@@ -16,7 +16,7 @@ MonoBehaviour:
   shopImage: {fileID: 0}
   requiredStars: 0
   coinCost: 200
-  shopItemMaterial: {fileID: 2100000, guid: 2ca30456f5bc0964c9dde30ec2ea25d2, type: 2}
+  shopItemMaterial: {fileID: 2100000, guid: 6d4f0dec085f822468da9598bc177b04, type: 2}
   shopItemColor: {r: 1, g: 0.5157298, b: 0, a: 1}
   useCustomGradient: 1
   itemGradient:

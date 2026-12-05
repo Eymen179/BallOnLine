@@ -16,13 +16,13 @@ MonoBehaviour:
   shopImage: {fileID: 0}
   requiredStars: 30
   coinCost: 400
-  shopItemMaterial: {fileID: 2100000, guid: 7743e7b3a40d8cc469da689999ee8293, type: 2}
+  shopItemMaterial: {fileID: 2100000, guid: 93933427a3b31cb4d91a0a093393cef2, type: 2}
   shopItemColor: {r: 1, g: 1, b: 1, a: 1}
   useCustomGradient: 1
   itemGradient:
     serializedVersion: 2
-    key0: {r: 0, g: 1, b: 0.15686275, a: 1}
-    key1: {r: 0.28070062, g: 0.19529366, b: 0.4641509, a: 1}
+    key0: {r: 1, g: 0, b: 0.22352941, a: 1}
+    key1: {r: 1, g: 0.7411765, b: 0, a: 1}
     key2: {r: 0, g: 0, b: 0, a: 0}
     key3: {r: 0, g: 0, b: 0, a: 0}
     key4: {r: 0, g: 0, b: 0, a: 0}

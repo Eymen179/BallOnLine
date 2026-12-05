@@ -36,8 +36,14 @@ public class CoinManager : MonoBehaviour
         }
     }
 
-    public void Button_DebugCoinResetter()
+    public void Button_DebugCoinReset()
     {
-        UpdateCoinAmount(-coinAmount); // Coin miktarýný sýfýrla
+        UpdateCoinAmount(-coinAmount); // Coin miktarýný sýfýrla 
+        Debug.Log("Coin Reset:" + coinAmount);
+    }
+    public void Button_DebugCoinAdd()
+    {
+        UpdateCoinAmount(1000); // 1000 coin ekle   
+        Debug.Log("Coin Add:" + coinAmount);
     }
 }
