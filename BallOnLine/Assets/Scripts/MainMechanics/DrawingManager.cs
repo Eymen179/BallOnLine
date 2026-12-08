@@ -30,6 +30,8 @@ public class DrawingManager : MonoBehaviour
     [Header("Game State")]
     public bool isGameActive = false;
 
+    private ShopItemSO equippedLineSkin;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -40,6 +42,11 @@ public class DrawingManager : MonoBehaviour
     {
         maxInkAmount = LevelManager.Instance.currentLevel.maxInkAmount;
         inkAmount = maxInkAmount;
+
+        if (SkinManager.Instance != null)
+        {
+            equippedLineSkin = SkinManager.Instance.GetEquippedLineSkin();
+        }
     }
 
     void Update()
@@ -118,6 +125,11 @@ public class DrawingManager : MonoBehaviour
         lines.Add(currentLine);
 
         lineRenderer = currentLine.GetComponent<LineRenderer>();
+        if (equippedLineSkin != null && lineRenderer != null)
+        {
+            equippedLineSkin.ApplyToLineRenderer(lineRenderer);
+        }
+
         edgeCollider = currentLine.GetComponent<EdgeCollider2D>();
         currentRb = currentLine.GetComponent<Rigidbody2D>();
 

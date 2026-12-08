@@ -30,6 +30,8 @@ public class Menu_DrawingManager : MonoBehaviour
     public float inkDecreaseRate = -0.2f; 
     public TextMeshProUGUI inkAmountText;
 
+    private ShopItemSO equippedLineSkin;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -40,6 +42,11 @@ public class Menu_DrawingManager : MonoBehaviour
     {
         maxInkAmount = 100;
         inkAmount = maxInkAmount;
+
+        if (SkinManager.Instance != null)
+        {
+            equippedLineSkin = SkinManager.Instance.GetEquippedLineSkin();
+        }
     }
 
     void Update()
@@ -118,6 +125,11 @@ public class Menu_DrawingManager : MonoBehaviour
         lines.Add(currentLine);
 
         lineRenderer = currentLine.GetComponent<LineRenderer>();
+        if (equippedLineSkin != null && lineRenderer != null)
+        {
+            equippedLineSkin.ApplyToLineRenderer(lineRenderer);
+        }
+
         edgeCollider = currentLine.GetComponent<EdgeCollider2D>();
 
         fingerPositions.Clear();
@@ -144,7 +156,7 @@ public class Menu_DrawingManager : MonoBehaviour
     }
 
     // --- GÜNCELLENEN METOT ---
-    void FadeAndDestroyLine(GameObject lineObj)
+    /*void FadeAndDestroyLine(GameObject lineObj)
     {
         LineRenderer lr = lineObj.GetComponent<LineRenderer>();
         if (lr != null)
@@ -153,6 +165,56 @@ public class Menu_DrawingManager : MonoBehaviour
             lr.material.DOFloat(0f, "_Alpha", 5f).SetEase(Ease.Linear).OnComplete(() =>
             {
                 // 5 Saniyelik erime iþlemi bittiðinde:
+                lines.Remove(lineObj);
+                Destroy(lineObj);
+            });
+        }
+    }*/
+    void FadeAndDestroyLine(GameObject lineObj)
+    {
+        LineRenderer lr = lineObj.GetComponent<LineRenderer>();
+        if (lr == null) return;
+
+        // 1. Ozel shader materyallerinde (_Alpha ozelligi varsa) materyal uzerinden erit
+        if (lr.sharedMaterial != null && lr.sharedMaterial.HasProperty("_Alpha"))
+        {
+            lr.material.DOFloat(0f, "_Alpha", 5f)
+                .SetEase(Ease.Linear)
+                .SetLink(lineObj)
+                .OnComplete(() =>
+                {
+                    lines.Remove(lineObj);
+                    Destroy(lineObj);
+                });
+        }
+        // 2. Duz renk veya gradient kullanan standart materyallerde LineRenderer alfasini erit
+        else
+        {
+            Gradient sourceGradient = lr.colorGradient;
+            GradientColorKey[] colorKeys = sourceGradient.colorKeys;
+            GradientAlphaKey[] startAlphaKeys = sourceGradient.alphaKeys;
+            GradientAlphaKey[] currentAlphaKeys = new GradientAlphaKey[startAlphaKeys.Length];
+            Gradient animatedGradient = new Gradient();
+
+            DOVirtual.Float(1f, 0f, 5f, (fadeMultiplier) =>
+            {
+                if (lr == null) return;
+
+                for (int i = 0; i < startAlphaKeys.Length; i++)
+                {
+                    currentAlphaKeys[i] = new GradientAlphaKey(
+                        startAlphaKeys[i].alpha * fadeMultiplier,
+                        startAlphaKeys[i].time
+                    );
+                }
+
+                animatedGradient.SetKeys(colorKeys, currentAlphaKeys);
+                lr.colorGradient = animatedGradient;
+            })
+            .SetEase(Ease.Linear)
+            .SetLink(lineObj)
+            .OnComplete(() =>
+            {
                 lines.Remove(lineObj);
                 Destroy(lineObj);
             });

@@ -102,7 +102,9 @@ public class ShopMenuManager : MonoBehaviour
         ButtonSettings(button_lineShop, 1f);
         ButtonSettings(button_trailShop, 0.5f);
 
-        txtComingSoon.gameObject.SetActive(true);
+        txtComingSoon.gameObject.SetActive(false);
+
+        if (LineShopManager.Instance != null) LineShopManager.Instance.RefreshShopUI();
     }
     public void Button_BackToMainMenu()
     {

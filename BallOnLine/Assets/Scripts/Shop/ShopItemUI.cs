@@ -65,6 +65,17 @@ public class ShopItemUI : MonoBehaviour
                 itemData.ApplyToTrailRenderer(previewTrail);
             }
         }
+        // Eger bu bir Line kutucuguysa, UI cizgi gorseline (imgBall alanina atanan ImgLine) materyal ve rengi uygula
+        if (itemCategory == ShopCategory.Line && imgBall != null)
+        {
+            if (itemData.shopItemMaterial != null)
+            {
+                imgBall.material = itemData.shopItemMaterial;
+            }
+
+            // Ozel gradient veya hazir renkli sprite kullaniliyorsa beyaza cek, tek renkse o rengi uygula
+            imgBall.color = itemData.useCustomGradient ? Color.white : itemData.shopItemColor;
+        }
 
         if (txtStarRequirement != null) txtStarRequirement.text = itemData.requiredStars.ToString();
         if (txtCostCanBuy != null) txtCostCanBuy.text = itemData.coinCost.ToString();
@@ -119,7 +130,6 @@ public class ShopItemUI : MonoBehaviour
     {
         AudioManager.Instance.PlayAudioClip("Sound_ButtonClick");
 
-        // Týklanan kutucuðun kategorisine göre ilgili Manager'ý tetikle
         if (itemCategory == ShopCategory.Ball && BallShopManager.Instance != null)
         {
             BallShopManager.Instance.OnShopItemClicked(this);
@@ -127,6 +137,10 @@ public class ShopItemUI : MonoBehaviour
         else if (itemCategory == ShopCategory.Trail && TrailShopManager.Instance != null)
         {
             TrailShopManager.Instance.OnShopItemClicked(this);
+        }
+        else if (itemCategory == ShopCategory.Line && LineShopManager.Instance != null)
+        {
+            LineShopManager.Instance.OnShopItemClicked(this);
         }
     }
 }

@@ -72,6 +72,7 @@ public class BallShopManager : MonoBehaviour
                 }
 
                 if (TrailShopManager.Instance != null) TrailShopManager.Instance.RefreshShopUI();
+                if (LineShopManager.Instance != null) LineShopManager.Instance.RefreshShopUI();
             }
         }
     }

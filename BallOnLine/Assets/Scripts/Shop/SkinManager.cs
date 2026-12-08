@@ -5,10 +5,13 @@ public class SkinManager : MonoBehaviour
     public static SkinManager Instance;
 
     [Header("All Ball Skins")]
-    public ShopItemSO[] allBallSkins; // Tüm Top SO dosyalarýný buraya sürükle
+    public ShopItemSO[] allBallSkins;
 
     [Header("All Trail Skins")]
-    public ShopItemSO[] allTrailSkins; // Tüm Trail SO dosyalarýný buraya sürükle
+    public ShopItemSO[] allTrailSkins;
+
+    [Header("All Line Skins")]
+    public ShopItemSO[] allLineSkins;
 
     private void Awake()
     {
@@ -43,6 +46,19 @@ public class SkinManager : MonoBehaviour
         }
 
         if (allTrailSkins.Length > 0) return allTrailSkins[0];
+        return null;
+    }
+
+    public ShopItemSO GetEquippedLineSkin()
+    {
+        string equippedID = PlayerPrefs.GetString("EquippedLineSkin", "Line1");
+
+        foreach (var line in allLineSkins)
+        {
+            if (line.itemID == equippedID) return line;
+        }
+
+        if (allLineSkins.Length > 0) return allLineSkins[0];
         return null;
     }
 }
