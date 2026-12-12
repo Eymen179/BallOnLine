@@ -3,25 +3,70 @@ using DG.Tweening;
 
 public class SlideAnimation : MonoBehaviour
 {
-    [Header("Animasyon Ayarlarý")]
-    [Tooltip("Ýkonun gideceði yön ve mesafe. Y ekseninde kaydýrma için (0, -100, 0) gibi bir deðer girebilirsin.")]
+    [Header("Animasyon Ayarlari")]
+    [Tooltip("Ikonun gidecegi yon ve mesafe. Y ekseninde kaydirma icin (0, -100, 0) gibi bir deger girebilirsin.")]
     public Vector3 moveOffset = new Vector3(0f, -50f, 0f);
 
-    [Tooltip("Git-gel hareketinin bir tur süresi.")]
+    [Tooltip("Git-gel hareketinin bir tur suresi.")]
     public float duration = 0.8f;
+
+    private Tween slideTween;
+    private bool isInitialized;
+    private bool isPausedManually;
 
     private void Start()
     {
-        // Mevcut pozisyonu al ve belirlediðimiz offset kadar ileri taþý.
-        // SetLoops(-1, LoopType.Yoyo) sayesinde sonsuza kadar baþlangýç ve bitiþ noktasý arasýnda gidip gelir.
-        transform.DOLocalMove(transform.localPosition + moveOffset, duration)
-                 .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo)
-                 .SetUpdate(true); // Eðer oyunu duraklatýrsan animasyonun donmamasý için
+        slideTween = transform.DOLocalMove(transform.localPosition + moveOffset, duration)
+            .SetEase(Ease.InOutSine)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetUpdate(true)
+            .SetAutoKill(false);
+
+        isInitialized = true;
+
+        if (!gameObject.activeInHierarchy || isPausedManually)
+        {
+            slideTween.Pause();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (isInitialized && !isPausedManually && slideTween != null && slideTween.IsActive())
+        {
+            slideTween.Play();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (slideTween != null && slideTween.IsActive())
+        {
+            slideTween.Pause();
+        }
+    }
+
+    public void SetAnimationActive(bool isActive)
+    {
+        isPausedManually = !isActive;
+
+        if (slideTween == null || !slideTween.IsActive()) return;
+
+        if (isActive && gameObject.activeInHierarchy)
+        {
+            slideTween.Play();
+        }
+        else
+        {
+            slideTween.Pause();
+        }
     }
 
     private void OnDestroy()
     {
-        // Obje silindiðinde (veya level baþladýðýnda gizlendiðinde) arkada çalýþan Tween'i temizle
-        transform.DOKill();
+        if (slideTween != null)
+        {
+            slideTween.Kill();
+        }
     }
 }

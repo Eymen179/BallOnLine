@@ -6,24 +6,24 @@ using UnityEngine.UI;
 public class ShopItemUI : MonoBehaviour
 {
     [Header("Category & Data")]
-    public ShopCategory itemCategory = ShopCategory.Ball; // Varsayýlan Ball, Trail objelerinde Trail seçilecek
+    public ShopCategory itemCategory = ShopCategory.Ball;
     public ShopItemSO itemData;
 
-    [Header("Shared Icons (Ortak Görseller)")]
+    [Header("Shared Icons (Ortak Gorseller)")]
     public Image imgBall;
     public Image imgLocked;
 
-    [Header("5 State Buttons (Hiyerarþideki Butonlar)")]
-    public GameObject btnUsing;        // Açýk Mavi (Kullanýmda)
-    public GameObject btnUse;          // Koyu Mavi (Kullanýmda deðil)
-    public GameObject btnLocked;       // Gri (Star isteyen)
-    public GameObject btnCanBuy;       // Yeþil (Coin yeterli)
-    public GameObject btnCanNotBuy;    // Kýrmýzý (Coin yetersiz)
+    [Header("5 State Buttons (Hiyerarsideki Butonlar)")]
+    public GameObject btnUsing;
+    public GameObject btnUse;
+    public GameObject btnLocked;
+    public GameObject btnCanBuy;
+    public GameObject btnCanNotBuy;
 
-    [Header("Texts (Fiyat ve Yýldýz Yazýlarý)")]
-    public TextMeshProUGUI txtStarRequirement; // BtnLocked'ýn içindeki Text
-    public TextMeshProUGUI txtCostCanBuy;      // BtnCanBuy'ýn içindeki Text
-    public TextMeshProUGUI txtCostCannotBuy;   // BtnCanNotBuy'ýn içindeki Text
+    [Header("Texts (Fiyat ve Yildiz Yazilari)")]
+    public TextMeshProUGUI txtStarRequirement;
+    public TextMeshProUGUI txtCostCanBuy;
+    public TextMeshProUGUI txtCostCannotBuy;
 
     public Gradient lightBlueGradient;
     public Gradient darkBlueGradient;
@@ -31,8 +31,24 @@ public class ShopItemUI : MonoBehaviour
     public Gradient redGradient;
     public Gradient grayGradient;
 
+    // Onbelleklenen bilesenler
+    private GradientEffect gradientEffect;
+    private TrailRenderer previewTrail;
+    private SlideAnimation slideAnimation;
+    private bool referencesCached;
+    private bool staticDataInitialized;
+
+    private bool hasState;
+    private ShopItemState currentState;
+    private bool needsGradientRefresh = true;
+
+    private bool hasVisibilityState;
+    private bool isVisibleInViewport = true;
+
     private void Awake()
     {
+        EnsureReferences();
+
         if (btnCanBuy != null)
         {
             Button btnGreen = btnCanBuy.GetComponent<Button>();
@@ -44,28 +60,47 @@ public class ShopItemUI : MonoBehaviour
             Button btnDarkBlue = btnUse.GetComponent<Button>();
             if (btnDarkBlue != null) btnDarkBlue.onClick.AddListener(OnButtonClicked);
         }
-
-        gameObject.GetComponent<GradientEffect>().Batching = false; // GradientEffect'in otomatik olarak Batchlemeye çalýþmasýný engelle
     }
 
-    public void Setup(ShopItemState state)
+    private void OnDisable()
     {
-        // 1. Ortak Verileri Doldur (Eðer shopImage boþsa mevcut beyaz top görselini bozma!)
+        // Sekme kapanip tekrar acildiginda GradientEffect renginin tazelenmesini garanti et
+        needsGradientRefresh = true;
+    }
+
+    private void EnsureReferences()
+    {
+        if (referencesCached) return;
+        referencesCached = true;
+
+        gradientEffect = GetComponent<GradientEffect>();
+        if (gradientEffect != null)
+        {
+            gradientEffect.Batching = false;
+        }
+
+        if (imgBall != null)
+        {
+            previewTrail = imgBall.GetComponent<TrailRenderer>();
+            slideAnimation = imgBall.GetComponent<SlideAnimation>();
+        }
+    }
+
+    private void InitializeStaticData()
+    {
+        if (staticDataInitialized || itemData == null) return;
+        staticDataInitialized = true;
+
         if (imgBall != null && itemData.shopImage != null)
         {
             imgBall.sprite = itemData.shopImage;
         }
 
-        // Eðer bu bir Trail kutucuðuysa, üzerindeki önizleme TrailRenderer'ýna SO ayarlarýný otomatik uygula
-        if (itemCategory == ShopCategory.Trail && imgBall != null)
+        if (itemCategory == ShopCategory.Trail && previewTrail != null)
         {
-            TrailRenderer previewTrail = imgBall.GetComponent<TrailRenderer>();
-            if (previewTrail != null)
-            {
-                itemData.ApplyToTrailRenderer(previewTrail);
-            }
+            itemData.ApplyToTrailRenderer(previewTrail);
         }
-        // Eger bu bir Line kutucuguysa, UI cizgi gorseline (imgBall alanina atanan ImgLine) materyal ve rengi uygula
+
         if (itemCategory == ShopCategory.Line && imgBall != null)
         {
             if (itemData.shopItemMaterial != null)
@@ -73,56 +108,137 @@ public class ShopItemUI : MonoBehaviour
                 imgBall.material = itemData.shopItemMaterial;
             }
 
-            // Ozel gradient veya hazir renkli sprite kullaniliyorsa beyaza cek, tek renkse o rengi uygula
             imgBall.color = itemData.useCustomGradient ? Color.white : itemData.shopItemColor;
         }
 
         if (txtStarRequirement != null) txtStarRequirement.text = itemData.requiredStars.ToString();
         if (txtCostCanBuy != null) txtCostCanBuy.text = itemData.coinCost.ToString();
         if (txtCostCannotBuy != null) txtCostCannotBuy.text = itemData.coinCost.ToString();
+    }
 
-        if (btnLocked != null) btnLocked.SetActive(false);
-        if (btnCanNotBuy != null) btnCanNotBuy.SetActive(false);
-        if (btnCanBuy != null) btnCanBuy.SetActive(false);
-        if (btnUsing != null) btnUsing.SetActive(false);
-        if (btnUse != null) btnUse.SetActive(false);
+    public void Setup(ShopItemState state)
+    {
+        EnsureReferences();
+        InitializeStaticData();
+
+        bool stateChanged = !hasState || currentState != state;
+
+        if (stateChanged)
+        {
+            hasState = true;
+            currentState = state;
+
+            if (btnLocked != null) btnLocked.SetActive(false);
+            if (btnCanNotBuy != null) btnCanNotBuy.SetActive(false);
+            if (btnCanBuy != null) btnCanBuy.SetActive(false);
+            if (btnUsing != null) btnUsing.SetActive(false);
+            if (btnUse != null) btnUse.SetActive(false);
+
+            switch (state)
+            {
+                case ShopItemState.Locked_Gray:
+                    if (imgBall != null) imgBall.gameObject.SetActive(false);
+                    if (imgLocked != null) imgLocked.gameObject.SetActive(true);
+                    if (btnLocked != null) btnLocked.SetActive(true);
+                    break;
+
+                case ShopItemState.CannotBuy_Red:
+                    if (imgBall != null) imgBall.gameObject.SetActive(true);
+                    if (imgLocked != null) imgLocked.gameObject.SetActive(false);
+                    if (btnCanNotBuy != null) btnCanNotBuy.SetActive(true);
+                    break;
+
+                case ShopItemState.CanBuy_Green:
+                    if (imgBall != null) imgBall.gameObject.SetActive(true);
+                    if (imgLocked != null) imgLocked.gameObject.SetActive(false);
+                    if (btnCanBuy != null) btnCanBuy.SetActive(true);
+                    break;
+
+                case ShopItemState.Equipped_LightBlue:
+                    if (imgBall != null) imgBall.gameObject.SetActive(true);
+                    if (imgLocked != null) imgLocked.gameObject.SetActive(false);
+                    if (btnUsing != null) btnUsing.SetActive(true);
+                    break;
+
+                case ShopItemState.Owned_DarkBlue:
+                    if (imgBall != null) imgBall.gameObject.SetActive(true);
+                    if (imgLocked != null) imgLocked.gameObject.SetActive(false);
+                    if (btnUse != null) btnUse.SetActive(true);
+                    break;
+            }
+        }
+
+        // Obje aktifse gradient'i uygula, kapaliysa sekme acilinca uygulanmak uzere isaretle
+        if (gameObject.activeInHierarchy)
+        {
+            if (stateChanged || needsGradientRefresh)
+            {
+                ApplyGradient(state);
+                needsGradientRefresh = false;
+            }
+        }
+        else
+        {
+            needsGradientRefresh = true;
+        }
+    }
+
+    private void ApplyGradient(ShopItemState state)
+    {
+        if (gradientEffect == null) return;
 
         switch (state)
         {
             case ShopItemState.Locked_Gray:
-                gameObject.GetComponent<GradientEffect>().Gradient = grayGradient;
-                imgBall.gameObject.SetActive(false);
-                imgLocked.gameObject.SetActive(true);
-                if (btnLocked != null) btnLocked.SetActive(true);
+                gradientEffect.Gradient = grayGradient;
                 break;
-
             case ShopItemState.CannotBuy_Red:
-                gameObject.GetComponent<GradientEffect>().Gradient = redGradient;
-                imgBall.gameObject.SetActive(true);
-                imgLocked.gameObject.SetActive(false);
-                if (btnCanNotBuy != null) btnCanNotBuy.SetActive(true);
+                gradientEffect.Gradient = redGradient;
                 break;
-
             case ShopItemState.CanBuy_Green:
-                gameObject.GetComponent<GradientEffect>().Gradient = greenGradient;
-                imgBall.gameObject.SetActive(true);
-                imgLocked.gameObject.SetActive(false);
-                if (btnCanBuy != null) btnCanBuy.SetActive(true);
+                gradientEffect.Gradient = greenGradient;
                 break;
-
             case ShopItemState.Equipped_LightBlue:
-                gameObject.GetComponent<GradientEffect>().Gradient = lightBlueGradient;
-                imgBall.gameObject.SetActive(true);
-                imgLocked.gameObject.SetActive(false);
-                if (btnUsing != null) btnUsing.SetActive(true);
+                gradientEffect.Gradient = lightBlueGradient;
                 break;
-
             case ShopItemState.Owned_DarkBlue:
-                gameObject.GetComponent<GradientEffect>().Gradient = darkBlueGradient;
-                imgBall.gameObject.SetActive(true);
-                imgLocked.gameObject.SetActive(false);
-                if (btnUse != null) btnUse.SetActive(true);
+                gradientEffect.Gradient = darkBlueGradient;
                 break;
+        }
+    }
+
+    public void SetViewportVisible(bool visible, bool force = false)
+    {
+        EnsureReferences();
+
+        if (!force && hasVisibilityState && isVisibleInViewport == visible) return;
+        hasVisibilityState = true;
+        isVisibleInViewport = visible;
+
+        if (imgBall != null)
+        {
+            imgBall.enabled = visible;
+        }
+
+        if (slideAnimation != null)
+        {
+            slideAnimation.SetAnimationActive(visible);
+        }
+
+        if (previewTrail != null)
+        {
+            if (visible)
+            {
+                previewTrail.Clear();
+                previewTrail.enabled = true;
+                previewTrail.emitting = true;
+            }
+            else
+            {
+                previewTrail.emitting = false;
+                previewTrail.Clear();
+                previewTrail.enabled = false;
+            }
         }
     }
 
@@ -153,6 +269,7 @@ public enum ShopItemState
     Equipped_LightBlue,
     Owned_DarkBlue
 }
+
 public enum ShopCategory
 {
     Ball,
