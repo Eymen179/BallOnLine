@@ -20,6 +20,7 @@ public class TrailShopManager : MonoBehaviour
         // Varsayýlan olarak "Trail1" seçili gelir
         currentEquippedTrailID = PlayerPrefs.GetString("EquippedTrailSkin", "Trail1");
         RefreshShopUI();
+        ShopHierarchySorter.SortItemsByOwnership(allTrailItems, currentEquippedTrailID, "Trail1");
     }
 
     public void RefreshShopUI()

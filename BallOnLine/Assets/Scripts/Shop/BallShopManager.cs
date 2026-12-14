@@ -19,6 +19,7 @@ public class BallShopManager : MonoBehaviour
     {
         currentEquippedBallID = PlayerPrefs.GetString("EquippedBallSkin", "Ball1");
         RefreshShopUI();
+        ShopHierarchySorter.SortItemsByOwnership(allBallItems, currentEquippedBallID, "Ball1");
     }
 
     public void RefreshShopUI()

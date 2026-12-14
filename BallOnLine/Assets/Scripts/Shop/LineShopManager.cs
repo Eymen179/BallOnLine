@@ -20,6 +20,7 @@ public class LineShopManager : MonoBehaviour
         // Varsayilan olarak "Line1" secili gelir
         currentEquippedLineID = PlayerPrefs.GetString("EquippedLineSkin", "Line1");
         RefreshShopUI();
+        ShopHierarchySorter.SortItemsByOwnership(allLineItems, currentEquippedLineID, "Line1");
     }
 
     public void RefreshShopUI()
