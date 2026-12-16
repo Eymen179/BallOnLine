@@ -47,6 +47,10 @@ public class DrawingManager : MonoBehaviour
         {
             equippedLineSkin = SkinManager.Instance.GetEquippedLineSkin();
         }
+        else
+        {
+            Debug.LogWarning("SkinManager instance is null. Equipped line skin will not be applied.");
+        }
     }
 
     void Update()
