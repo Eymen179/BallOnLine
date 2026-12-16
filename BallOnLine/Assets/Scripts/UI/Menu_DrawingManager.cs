@@ -17,6 +17,7 @@ public class Menu_DrawingManager : MonoBehaviour
     private GameObject currentLine;
     public static List<GameObject> lines = new List<GameObject>();
 
+    private Camera mainCamera;
     private LineRenderer lineRenderer;
     private EdgeCollider2D edgeCollider;
     public List<Vector2> fingerPositions;
@@ -40,6 +41,7 @@ public class Menu_DrawingManager : MonoBehaviour
     
     private void Start()
     {
+        mainCamera = Camera.main;
         maxInkAmount = 100;
         inkAmount = maxInkAmount;
 
@@ -58,12 +60,14 @@ public class Menu_DrawingManager : MonoBehaviour
 
         if (Pointer.current == null) return;
 
-        // Yeni Input System ile basýlma, basýlý tutma ve BIRAKILMA (YENÝ) verilerini okuma
         bool isPressedDown = Pointer.current.press.wasPressedThisFrame;
         bool isHeldDown = Pointer.current.press.isPressed;
-        bool isReleased = Pointer.current.press.wasReleasedThisFrame; // EKLENDÝ
-        
+        bool isReleased = Pointer.current.press.wasReleasedThisFrame;
+
         Vector2 pointerScreenPos = Pointer.current.position.ReadValue();
+
+        // Input Sanitization + 2D Point-in-AABB (Viewport Bounds Check)
+        bool hasValidPos = IsValidScreenPosition(pointerScreenPos);
 
         bool isPointerOverUI = false;
         if (EventSystem.current != null)
@@ -71,49 +75,57 @@ public class Menu_DrawingManager : MonoBehaviour
             isPointerOverUI = EventSystem.current.IsPointerOverGameObject();
         }
 
-        // 1. Parmaðýmýzla bir kere bastýðýmýzda
-        if (isPressedDown && inkAmount > 0f)
+        // 1. Cizim baslangici: Sadece gecerli kamera sinirlari icinde basladiysa
+        // (Butonlarin arkasina cizilmesini istemiyorsan sonuna "&& !isPointerOverUI" ekle)
+        if (isPressedDown && hasValidPos && inkAmount > 0f)
         {
             CreateLine(pointerScreenPos);
 
-            // Çizim sesini baþlat
             if (AudioManager.Instance != null) AudioManager.Instance.StartDrawingSound();
         }
-        // 2. Parmaðýmýzý basýlý tuttuðumuzda
-        else if (isHeldDown && inkAmount > 0f && currentLine != null)
+        // 2. Cizim devami: Sadece koordinat gecerliyse yeni nokta ekle
+        else if (isHeldDown && hasValidPos && inkAmount > 0f && currentLine != null)
         {
-            Vector2 tempFingerPos = Camera.main.ScreenToWorldPoint(pointerScreenPos);
+            Vector2 tempFingerPos = mainCamera.ScreenToWorldPoint(pointerScreenPos);
 
             if (fingerPositions.Count > 0 && Vector2.Distance(tempFingerPos, fingerPositions[fingerPositions.Count - 1]) > minPointDistance)
             {
                 UpdateLine(tempFingerPos);
             }
 
-            // --- YENÝ EKLENEN PITCH MATEMATÝÐÝ ---
             if (AudioManager.Instance != null)
             {
-                float calculatedPitch = 1f; // Standart pitch (Normal ses)
-
-                // InverseLerp: -11'deyken 0 verir, 11'deyken 1 verir.
+                // Inverse Linear Interpolation (InverseLerp) + Linear Interpolation (Lerp)
                 float normalizedY = Mathf.InverseLerp(-2f, 2f, tempFingerPos.x);
-
-                // Sonra bunu 0.5 (Tok/Kalýn) ile 1.5 (Tiz) arasýna çeviriyoruz.
-                calculatedPitch = Mathf.Lerp(0.5f, 1.5f, normalizedY);
+                float calculatedPitch = Mathf.Lerp(0.5f, 1.5f, normalizedY);
 
                 AudioManager.Instance.UpdateDrawingPitch(calculatedPitch);
             }
         }
-        // 3. EKLENEN KISIM: Parmaðýmýzý ekrandan kaldýrdýðýmýzda
+        // 3. Cizim bitisi (FSM Guvenligi): Ekran disinda birakilsa bile mutlaka sonlandir
         else if (isReleased && currentLine != null)
         {
             if (AudioManager.Instance != null) AudioManager.Instance.StopDrawingSound();
 
-            // Çizim bittiði an erime/yok olma iþlemini baþlatýyoruz
             FadeAndDestroyLine(currentLine);
-            
-            // Yeni bir çizgi çizilene kadar currentLine'ý boþa alýyoruz
-            currentLine = null; 
+            currentLine = null;
         }
+    }
+
+    private bool IsValidScreenPosition(Vector2 screenPos)
+    {
+        // Guard Clause: IEEE 754 NaN ve Infinity (non-finite) degerlerini ele
+        if (!float.IsFinite(screenPos.x) || !float.IsFinite(screenPos.y))
+            return false;
+
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        if (mainCamera == null)
+            return false;
+
+        // 2D AABB Containment Test: Tiklama kameranin piksel sinirlari icinde mi?
+        return mainCamera.pixelRect.Contains(screenPos);
     }
 
     void CreateLine(Vector2 screenPos)

@@ -13,6 +13,7 @@ public class DrawingManager : MonoBehaviour
     private GameObject currentLine;
     public static List<GameObject> lines = new List<GameObject>();
 
+    private Camera mainCamera;
     private LineRenderer lineRenderer;
     private EdgeCollider2D edgeCollider;
     private Rigidbody2D currentRb;
@@ -40,6 +41,7 @@ public class DrawingManager : MonoBehaviour
 
     private void Start()
     {
+        mainCamera = Camera.main;
         maxInkAmount = LevelManager.Instance.currentLevel.maxInkAmount;
         inkAmount = maxInkAmount;
 
@@ -55,7 +57,7 @@ public class DrawingManager : MonoBehaviour
 
     void Update()
     {
-        // 1. Oyun baþlamadýysa çizimi engelle
+        // 1. Oyun baslamadiysa cizimi engelle
         if (!isGameActive)
         {
             if (AudioManager.Instance != null) AudioManager.Instance.StopDrawingSound();
@@ -75,19 +77,20 @@ public class DrawingManager : MonoBehaviour
         bool isReleased = Pointer.current.press.wasReleasedThisFrame;
 
         Vector2 pointerScreenPos = Pointer.current.position.ReadValue();
+        bool hasValidPos = IsValidScreenPosition(pointerScreenPos);
 
-        // 2. Çizim Baþlangýcý (UI kilidi kaldýrýldý)
-        if (isPressedDown && inkAmount > 0f)
+        // 2. Cizim baslangici: Sadece gecerli kamera sinirlari icinde basladiysa
+        if (isPressedDown && hasValidPos && inkAmount > 0f)
         {
             CreateLine(pointerScreenPos);
             UpdateInkAmount(inkDecreaseRate);
 
             if (AudioManager.Instance != null) AudioManager.Instance.StartDrawingSound();
         }
-        // 3. Çizim Devamý
-        else if (isHeldDown && inkAmount > 0f && currentLine != null)
+        // 3. Cizim devami: Sadece koordinat gecerliyse nokta ekle
+        else if (isHeldDown && hasValidPos && inkAmount > 0f && currentLine != null)
         {
-            Vector2 tempFingerPos = Camera.main.ScreenToWorldPoint(pointerScreenPos);
+            Vector2 tempFingerPos = mainCamera.ScreenToWorldPoint(pointerScreenPos);
 
             if (fingerPositions.Count > 0 && Vector2.Distance(tempFingerPos, fingerPositions[fingerPositions.Count - 1]) > minPointDistance)
             {
@@ -113,13 +116,27 @@ public class DrawingManager : MonoBehaviour
                 AudioManager.Instance.UpdateDrawingPitch(calculatedPitch);
             }
         }
-        // 4. Çizim Bitiþi (Býrakýldýðý an yerçekimini devreye sok)
+        // 4. Cizim bitisi (FSM Guvenligi): Ekran disinda birakilsa veya murekkep bitse de sonlandir
         else if ((isReleased || inkAmount <= 0f) && currentLine != null)
         {
             FinishCurrentLine();
 
             if (AudioManager.Instance != null) AudioManager.Instance.StopDrawingSound();
         }
+    }
+
+    private bool IsValidScreenPosition(Vector2 screenPos)
+    {
+        if (!float.IsFinite(screenPos.x) || !float.IsFinite(screenPos.y))
+            return false;
+
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        if (mainCamera == null)
+            return false;
+
+        return mainCamera.pixelRect.Contains(screenPos);
     }
 
     void CreateLine(Vector2 screenPos)

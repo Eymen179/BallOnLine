@@ -168,6 +168,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Levels/Level_50.unity
     guid: 01c568f461a6c904abf1cb8b0abadc82
   m_configObjects:
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 9f2ed8ccf68d6e74ca3356081d2650ee, type: 2}
     com.unity.adaptiveperformance.google.android.provider_settings: {fileID: 11400000, guid: b40aaab9a54e33d458745e76bed0529a, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 92e3cdee67c068442b68914a2c2c8800, type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: 991de7515f8a70c409d71de9715f72a8, type: 2}
