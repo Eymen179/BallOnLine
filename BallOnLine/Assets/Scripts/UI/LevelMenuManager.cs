@@ -8,7 +8,7 @@ public class LevelMenuManager : MonoBehaviour
     public TextMeshProUGUI txtTotalCoins; // Sahnedeki Coin metnini sürükle
     public TextMeshProUGUI txtTotalStars; // Sahnedeki Toplam Yýldýz metnini sürükle
 
-    [Header("Tüm Level Butonlarý (Sýrasýyla 1'den 25'e)")]
+    [Header("Tüm Level Butonlarý (Sýrasýyla 1'den 60'e)")]
     public Button[] levelButtons;
     public static int totalLevels;
 
