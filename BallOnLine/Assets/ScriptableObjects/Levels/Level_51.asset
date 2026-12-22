@@ -15,16 +15,16 @@ MonoBehaviour:
   levelName: Level_51
   levelIndex: 51
   axis: 1
-  isLineRigidbodyActive: 1
+  isLineRigidbodyActive: 0
   isInkLimited: 0
   maxInkAmount: 80
   inkBallAmount: 10
-  FreezeStartCount: 1
-  ShieldStartCount: 3
+  FreezeStartCount: 0
+  ShieldStartCount: 2
   magnifyMultiplier: 1.5
   shrinkMultiplier: 0.75
   shootingSpeed: 8
   fireInterval: 0.75
-  timeForThreeStars: 24
-  timeForTwoStars: 30
-  timeForOneStar: 36
+  timeForThreeStars: 32
+  timeForTwoStars: 40
+  timeForOneStar: 50
