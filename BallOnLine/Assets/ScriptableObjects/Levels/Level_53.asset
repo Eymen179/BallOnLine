@@ -16,7 +16,7 @@ MonoBehaviour:
   levelIndex: 53
   axis: 1
   isLineRigidbodyActive: 1
-  isInkLimited: 0
+  isInkLimited: 1
   maxInkAmount: 80
   inkBallAmount: 10
   FreezeStartCount: 1
